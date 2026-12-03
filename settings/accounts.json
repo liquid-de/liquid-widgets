@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Id": "internet-accounts",
+        "Name": "Internet Accounts",
+        "Description": "Google account for the calendar widget and the top bar's calendar",
+        "Icon": "applications-internet",
+        "License": "GPL-3.0-or-later"
+    },
+    "LiquidSettings": {
+        "Id": "internet-accounts",
+        "Icon": "applications-internet",
+        "Tint": "#007aff",
+        "Category": "Account",
+        "Order": 10,
+        "Keywords": ["Google", "Calendar", "Accounts", "Online", "Sign in", "Link"]
+    }
+}

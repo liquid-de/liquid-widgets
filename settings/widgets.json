@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Id": "widgets",
+        "Name": "Widgets",
+        "Description": "LiquidDE's desktop widgets",
+        "Icon": "view-grid",
+        "License": "GPL-3.0-or-later"
+    },
+    "LiquidSettings": {
+        "Id": "widgets",
+        "Icon": "view-grid",
+        "Tint": "#ff9500",
+        "Category": "Desktop",
+        "Order": 15,
+        "Keywords": ["Widget", "Desktop", "Calendar"],
+        "SubPages": [
+            { "Id": "calendar", "Name": "Calendar", "Icon": "view-calendar", "Tint": "#ff3b30", "Keywords": ["Events", "Google", "Upcoming"] }
+        ]
+    }
+}

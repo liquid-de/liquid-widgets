@@ -1,0 +1,31 @@
+{
+  "kind": "calendar#events",
+  "summary": "me@example.com",
+  "items": [
+    {
+      "id": "e1", "status": "confirmed", "summary": "Bicycle tune-up",
+      "htmlLink": "https://www.google.com/calendar/event?eid=abc",
+      "start": { "dateTime": "2026-12-03T13:30:00+02:00", "timeZone": "Europe/Helsinki" },
+      "end": { "dateTime": "2026-12-03T14:15:00+02:00", "timeZone": "Europe/Helsinki" }
+    },
+    {
+      "id": "e2", "status": "confirmed", "summary": "Girls coding club", "colorId": "4",
+      "start": { "dateTime": "2026-12-03T15:30:00+02:00" },
+      "end": { "dateTime": "2026-12-03T16:30:00+02:00" },
+      "attendees": [ { "email": "me@example.com", "self": true, "responseStatus": "accepted" } ]
+    },
+    {
+      "id": "e3", "status": "cancelled", "summary": "Cancelled",
+      "start": { "dateTime": "2026-12-04T10:00:00+02:00" }, "end": { "dateTime": "2026-12-04T11:00:00+02:00" }
+    },
+    {
+      "id": "e4", "status": "confirmed", "summary": "Declined",
+      "start": { "dateTime": "2026-12-04T12:00:00+02:00" }, "end": { "dateTime": "2026-12-04T13:00:00+02:00" },
+      "attendees": [ { "email": "me@example.com", "self": true, "responseStatus": "declined" } ]
+    },
+    {
+      "id": "e5", "status": "confirmed",
+      "start": { "date": "2026-12-06" }, "end": { "date": "2026-12-08" }
+    }
+  ]
+}

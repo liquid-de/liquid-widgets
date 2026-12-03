@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.liquidde.Calendar
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/liquid-calendard

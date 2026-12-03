@@ -1,0 +1,10 @@
+{
+  "email": "you@example.com",
+  "calendars": [ { "id": "personal", "name": "Personal", "color": "#0a84ff", "enabled": true } ],
+  "events": [
+    { "calendarId": "personal", "title": "Dentist", "start": "+1d 9:00", "end": "+1d 9:45" },
+    { "calendarId": "personal", "title": "Grandma's birthday", "start": "+2d", "color": "#ff2d55" },
+    { "calendarId": "personal", "title": "Team retro", "start": "+4d 14:00", "end": "+4d 15:00", "color": "#34c759" },
+    { "calendarId": "personal", "title": "Not shown (4th)", "start": "+6d 10:00", "end": "+6d 11:00" }
+  ]
+}
