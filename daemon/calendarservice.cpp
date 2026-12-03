@@ -148,6 +148,8 @@ QString CalendarService::Status() const
     const bool linked = m_fake ? m_fakeLinked : m_google->isLinked();
     QJsonObject o{
         {QStringLiteral("configured"), m_fake || m_google->isConfigured()},
+        {QStringLiteral("clientId"), m_google->clientId()},
+        {QStringLiteral("ownClient"), !config()->group(QStringLiteral("Google")).readEntry("ClientId", QString()).isEmpty()},
         {QStringLiteral("linked"), linked},
         {QStringLiteral("linking"), !m_fake && m_google->isLinking()},
         {QStringLiteral("email"), linked ? m_email : QString()},
@@ -183,6 +185,41 @@ void CalendarService::Unlink()
     m_google->unlink();
     clearAccount();
     setError({});
+}
+
+QString CalendarService::SetClient(const QString &clientId, const QString &clientSecret)
+{
+    const QString id = clientId.trimmed();
+    const QString secret = clientSecret.trimmed();
+    if (id.isEmpty() != secret.isEmpty())
+        return i18n("Enter both the client ID and the client secret.");
+    if (!id.isEmpty() && !id.endsWith(QLatin1String(".apps.googleusercontent.com")))
+        return i18n("That isn't a Google client ID. It ends in .apps.googleusercontent.com.");
+    if (m_fake)
+        return {};
+
+    KSharedConfig::Ptr cfg = config();
+    KConfigGroup g = cfg->group(QStringLiteral("Google"));
+    if (id == g.readEntry("ClientId", QString()) && secret == g.readEntry("ClientSecret", QString()))
+        return {};
+    if (m_google->isLinked()) {
+        m_google->unlink(); // revokes with the old client, before switching
+        clearAccount();
+    }
+    if (id.isEmpty()) {
+        g.deleteEntry("ClientId");
+        g.deleteEntry("ClientSecret");
+    } else {
+        g.writeEntry("ClientId", id);
+        g.writeEntry("ClientSecret", secret);
+    }
+    cfg->sync();
+    QFile::setPermissions(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/liquidcalendarrc"),
+                          QFile::ReadOwner | QFile::WriteOwner);
+    m_google->setClient(setting("ClientId", LIQUID_GOOGLE_CLIENT_ID), setting("ClientSecret", LIQUID_GOOGLE_CLIENT_SECRET));
+    setError({});
+    Q_EMIT Changed(QStringLiteral("status"));
+    return {};
 }
 
 void CalendarService::clearAccount()

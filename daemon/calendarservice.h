@@ -20,7 +20,7 @@ public:
     explicit CalendarService(QObject *parent = nullptr);
     void start();
 
-    // {"configured", "linked", "linking", "email", "syncing", "lastSync", "error"}
+    // {"configured", "clientId", "ownClient", "linked", "linking", "email", "syncing", "lastSync", "error"}
     Q_SCRIPTABLE QString Status() const;
     // Opens Google's sign-in page in the browser.
     Q_SCRIPTABLE void Link();
@@ -31,6 +31,10 @@ public:
     // Events of the enabled calendars overlapping [from, to) (ISO 8601; empty = no limit).
     Q_SCRIPTABLE QString Events(const QString &from, const QString &to) const;
     Q_SCRIPTABLE void Refresh();
+    // Uses this Google OAuth client ("Desktop app" type) from now on, saved in liquidcalendarrc.
+    // Empty strings go back to the one built in, if any. A linked account is unlinked, since its
+    // login belongs to the old client. Returns an error message, or "" when it worked.
+    Q_SCRIPTABLE QString SetClient(const QString &clientId, const QString &clientSecret);
 
 Q_SIGNALS:
     // "status", "calendars" or "events".

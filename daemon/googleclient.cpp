@@ -85,6 +85,10 @@ void GoogleClient::link()
     }
     endFlow();
 
+    if (!isConfigured()) {
+        Q_EMIT failed(i18n("Add a Google sign-in client first."));
+        return;
+    }
     m_handler = new QOAuthHttpServerReplyHandler(QHostAddress::LocalHost, 0, this);
     if (!m_handler->isListening()) {
         delete m_handler;
@@ -316,4 +320,11 @@ void GoogleClient::fetchEvents(const CalendarInfo &calendar, const QDateTime &fr
             events += parseGoogleEvents(page, calendar.id, calendar.color);
         done(events, error);
     });
+}
+
+void GoogleClient::setClient(const QString &clientId, const QString &clientSecret)
+{
+    cancelLink();
+    m_clientId = clientId;
+    m_clientSecret = clientSecret;
 }

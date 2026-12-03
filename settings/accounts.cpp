@@ -18,6 +18,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLineEdit>
 #include <QLocale>
 #include <QPushButton>
 #include <QStandardPaths>
@@ -59,8 +60,12 @@ public:
         m_google = addCard(i18n("Google"));
         m_status = addFootnote(QString());
         m_status->hide();
-        m_calendars = addCard(i18n("Calendars"), i18n("Events from the calendars that are on show in the calendar widget and the top bar."));
-        m_calendars->hide();
+        // Heading, card and footnote separately, so all three hide while nothing is linked.
+        m_calendarsHeading = addHeading(i18n("Calendars"));
+        m_calendars = addCard();
+        m_calendarsNote = addFootnote(i18n("Events from the calendars that are on show in the calendar widget and the top bar."));
+        showCalendarsCard(false);
+        buildClientCard();
         addStretch();
 
         auto bus = QDBusConnection::sessionBus();
@@ -104,7 +109,8 @@ private:
         if (missing) {
             m_google->addRow(i18n("Google"), nullptr, i18n("The calendar service (liquid-calendard) isn't installed or didn't start."));
         } else if (!s.value(QLatin1String("configured")).toBool()) {
-            m_google->addRow(i18n("Google"), nullptr, i18n("Google sign-in isn't set up in this build. See the liquid-widgets README."));
+            Row *row = m_google->addRow(i18n("Google"), nullptr, i18n("Add a Google sign-in client below to link your account."));
+            row->setLeading(new IconTile(QStringLiteral("internet-services"), GoogleTint));
         } else if (linked) {
             auto *unlink = Controls::button(i18n("Unlink"));
             connect(unlink, &QPushButton::clicked, this, [] {
@@ -137,8 +143,79 @@ private:
         }
         m_status->setText(note);
         m_status->setVisible(!note.isEmpty());
-        m_calendars->setVisible(linked && !m_calendars->isEmpty());
         m_linked = linked;
+        showCalendarsCard(linked && !m_calendars->isEmpty());
+        showClient(missing, s);
+    }
+
+    // "Google sign-in client": the OAuth client the service signs in with. LiquidDE doesn't ship
+    // one yet, so people make their own in Google Cloud and paste it here.
+    void buildClientCard()
+    {
+        m_clientHeading = addHeading(i18n("Google sign-in client"));
+        m_client = addCard();
+        m_clientNote = addFootnote(i18n("Make an OAuth client of the type “Desktop app” in the Google Cloud console, with the Google "
+                                        "Calendar API turned on, and paste its ID and secret here. Changing the client unlinks your account."));
+        m_clientId = Controls::field();
+        m_clientId->setPlaceholderText(QStringLiteral("…apps.googleusercontent.com"));
+        m_clientId->setMinimumWidth(300);
+        m_client->addRow(i18n("Client ID"), m_clientId);
+        m_clientSecret = Controls::field();
+        m_clientSecret->setEchoMode(QLineEdit::Password);
+        m_clientSecret->setPlaceholderText(QStringLiteral("GOCSPX-…"));
+        m_clientSecret->setMinimumWidth(300);
+        m_client->addRow(i18n("Client secret"), m_clientSecret);
+
+        m_saveClient = Controls::button(i18n("Save"), nullptr, true);
+        m_removeClient = Controls::button(i18n("Remove"));
+        m_clientResult = m_client->addRow(QString(), Controls::hbox({m_removeClient, m_saveClient}));
+        connect(m_saveClient, &QPushButton::clicked, this, [this] {
+            setClient(m_clientId->text(), m_clientSecret->text());
+        });
+        connect(m_removeClient, &QPushButton::clicked, this, [this] {
+            setClient({}, {});
+        });
+        connect(m_clientId, &QLineEdit::returnPressed, m_saveClient, &QPushButton::click);
+        connect(m_clientSecret, &QLineEdit::returnPressed, m_saveClient, &QPushButton::click);
+        showClientCard(false);
+    }
+
+    void showClientCard(bool on)
+    {
+        m_clientHeading->setVisible(on);
+        m_client->setVisible(on);
+        m_clientNote->setVisible(on);
+    }
+
+    void setClient(const QString &id, const QString &secret)
+    {
+        auto *call = new QDBusPendingCallWatcher(
+            QDBusConnection::sessionBus().asyncCall(daemonCall(QStringLiteral("SetClient"), {id, secret})), this);
+        connect(call, &QDBusPendingCallWatcher::finished, this, [this, call] {
+            call->deleteLater();
+            QDBusPendingReply<QString> reply = *call;
+            const QString error = reply.isError() ? reply.error().message() : reply.value();
+            if (error.isEmpty()) {
+                m_clientSecret->clear();
+                m_clientResult->setText(i18n("Saved."));
+            } else {
+                m_clientResult->setText(error);
+            }
+        });
+    }
+
+    void showClient(bool missing, const QJsonObject &s)
+    {
+        showClientCard(!missing);
+        const bool own = s.value(QLatin1String("ownClient")).toBool();
+        const QString id = s.value(QLatin1String("clientId")).toString();
+        if (!m_clientId->hasFocus() && id != m_shownClientId) {
+            m_clientId->setText(own ? id : QString());
+            m_clientId->setCursorPosition(0); // show the start of the ID, not its end
+            m_shownClientId = id;
+        }
+        m_clientSecret->setPlaceholderText(own ? i18n("Saved") : QStringLiteral("GOCSPX-…"));
+        m_removeClient->setVisible(own);
     }
 
     void showCalendars(const QString &json)
@@ -158,11 +235,29 @@ private:
                 QDBusConnection::sessionBus().asyncCall(daemonCall(QStringLiteral("SetCalendarEnabled"), {id, enabled}));
             });
         }
-        m_calendars->setVisible(m_linked && !m_calendars->isEmpty());
+        showCalendarsCard(m_linked && !m_calendars->isEmpty());
+    }
+
+    void showCalendarsCard(bool on)
+    {
+        m_calendarsHeading->setVisible(on);
+        m_calendars->setVisible(on);
+        m_calendarsNote->setVisible(on);
     }
 
     Card *m_google = nullptr;
     Card *m_calendars = nullptr;
+    QLabel *m_calendarsHeading = nullptr;
+    QLabel *m_calendarsNote = nullptr;
+    Card *m_client = nullptr;
+    QLabel *m_clientHeading = nullptr;
+    QLabel *m_clientNote = nullptr;
+    QLineEdit *m_clientId = nullptr;
+    QLineEdit *m_clientSecret = nullptr;
+    QPushButton *m_saveClient = nullptr;
+    QPushButton *m_removeClient = nullptr;
+    Row *m_clientResult = nullptr;
+    QString m_shownClientId;
     QLabel *m_status = nullptr;
     QString m_lastStatus;
     QString m_lastCalendars;

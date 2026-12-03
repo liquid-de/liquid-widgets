@@ -22,7 +22,10 @@ class GoogleClient : public QObject
 public:
     GoogleClient(const QString &clientId, const QString &clientSecret, QObject *parent = nullptr);
 
-    bool isConfigured() const { return !m_clientId.isEmpty(); }
+    bool isConfigured() const { return !m_clientId.isEmpty() && !m_clientSecret.isEmpty(); }
+    QString clientId() const { return m_clientId; }
+    // Switches to another OAuth client. Logins belong to a client, so unlink() first.
+    void setClient(const QString &clientId, const QString &clientSecret);
     bool isLinked() const { return !m_refreshToken.isEmpty(); }
     bool isLinking() const { return m_flow != nullptr; }
 

@@ -35,7 +35,8 @@ ctest --test-dir build
 sudo cmake --install build
 ```
 
-Then link Google in Liquid Settings → Internet Accounts. To add the widget, use Liquid Settings →
+Then add a Google sign-in client and link Google in Liquid Settings → Internet Accounts (see
+below). To add the widget, use Liquid Settings →
 Widgets → Calendar → Add, or right-click the desktop → Add Widgets… → Liquid Calendar.
 
 ## Google sign-in
@@ -45,24 +46,27 @@ The daemon signs in with OAuth 2 in your browser (PKCE, with a redirect to a one
 login is kept in KWallet (folder "LiquidDE Calendar"), and the events are cached in
 `~/.cache/liquid-calendar/events.json`, readable only by you.
 
-Google needs an OAuth client for this. To set one up:
+LiquidDE doesn't ship a Google client yet, so for now you make your own (it's free, and only you
+use it):
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and enable
    the **Google Calendar API**.
-2. Set up the **OAuth consent screen**: External, with the app name, support email and the scopes
-   `openid`, `email` and `…/auth/calendar.readonly`.
-3. Under **Credentials → Create credentials → OAuth client ID**, pick **Desktop app**.
-4. Build with `-DGOOGLE_CLIENT_ID=… -DGOOGLE_CLIENT_SECRET=…`. You can also set
-   `ClientId`/`ClientSecret` under `[Google]` in `~/.config/liquidcalendarrc`. For a Desktop app
-   client, Google doesn't treat the "secret" as secret, so shipping it in the build is fine.
+2. Set up the **OAuth consent screen** (Google Auth Platform → Branding/Audience): External, with
+   an app name and your email. Under **Audience**, add your own Google account as a test user, or
+   set the publishing status to **In production**. In Testing, logins expire after 7 days.
+3. Under **Clients → Create client**, pick **Desktop app**.
+4. In Liquid Settings → Internet Accounts → **Google sign-in client**, paste the client ID and
+   secret and click **Save**, then **Link…** under Google.
 
-While the app isn't verified by Google, people see an "unverified app" warning when they sign in,
-and at most 100 people can link an account. In the **Testing** publishing status, logins also
-expire after 7 days, so set the app to **In production** (it can stay unverified). Calendar
-access is a "sensitive" scope, so Google's verification is needed to remove the warning.
+Google shows an "unverified app" warning when you sign in: click **Advanced → Go to …** (it's your
+own app). The client is saved in `~/.config/liquidcalendarrc` (`ClientId`/`ClientSecret` under
+`[Google]`), readable only by you.
 
-Without a client ID, the Internet Accounts page and the widget say that Google sign-in isn't set
-up in this build.
+A build can also include a client: `-DGOOGLE_CLIENT_ID=… -DGOOGLE_CLIENT_SECRET=…`. For a Desktop
+app client Google doesn't treat the secret as secret, but GitHub's push protection still blocks it
+in a commit, so pass it at build time rather than committing it. Then everyone shares that client:
+until Google verifies the app (calendar access is a "sensitive" scope), people see the
+"unverified app" warning and at most 100 people can link an account.
 
 ## D-Bus API
 
@@ -71,12 +75,13 @@ strings.
 
 | Method | |
 |---|---|
-| `Status() → s` | `{"configured", "linked", "linking", "email", "syncing", "lastSync", "error"}` |
+| `Status() → s` | `{"configured", "clientId", "ownClient", "linked", "linking", "email", "syncing", "lastSync", "error"}` |
 | `Link()` / `Unlink()` | Start the browser sign-in / revoke the login and forget it |
 | `Calendars() → s` | `[{"id", "name", "color", "enabled"}]` |
 | `SetCalendarEnabled(s id, b on)` | Show or hide a calendar's events |
 | `Events(s from, s to) → s` | Events of the shown calendars in `[from, to)` (ISO 8601, empty = all synced): `[{"id", "calendarId", "title", "color", "link", "allDay", "start", "end"}]` |
 | `Refresh()` | Sync now |
+| `SetClient(s id, s secret) → s` | Use this Google OAuth client (empty = the built-in one). Unlinks a linked account. Returns an error message or `""` |
 | signal `Changed(s what)` | `"status"`, `"calendars"` or `"events"` |
 
 Settings for the widget (Liquid Settings writes them, and the widget and the top bar follow them
@@ -86,7 +91,7 @@ live) are in `~/.config/liquidcalendarrc`, under `[Widget]`: `ShowLinkHint` (def
 ## Trying it without Google
 
 ```sh
-pkill liquid-calendard
+pkill -f '(^|/)liquid-calendard$'
 LIQUID_CALENDAR_FAKE=autotests/data/fake-calendar.json build/bin/liquid-calendard
 ```
 

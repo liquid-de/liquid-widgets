@@ -74,15 +74,12 @@ Item {
 
         Text {
             Layout.fillWidth: true
-            text: column.calendar.configured
-                ? i18n("Link your Google Calendar to see your events here.")
-                : i18n("Google Calendar isn't set up in this build.")
+            text: i18n("Link your Google Calendar to see your events here.")
             wrapMode: Text.WordWrap
             color: Kirigami.Theme.disabledTextColor
             font.pixelSize: 12
         }
         Text {
-            visible: column.calendar.configured
             text: column.calendar.linking ? i18n("Waiting for the browser…") : i18n("Link Google Calendar…")
             color: "#0a84ff"
             font.pixelSize: 12
