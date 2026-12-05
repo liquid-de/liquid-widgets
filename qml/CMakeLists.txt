@@ -4,3 +4,4 @@ target_sources(liquidcalendarplugin PRIVATE calendarmodel.cpp calendarmodel.h)
 target_link_libraries(liquidcalendarplugin PRIVATE liquidcalendar_common
     Qt6::Core Qt6::Qml Qt6::DBus KF6::ConfigCore)
 ecm_finalize_qml_module(liquidcalendarplugin DESTINATION ${KDE_INSTALL_QMLDIR})
+add_subdirectory(weather)

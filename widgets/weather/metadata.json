@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiquidDE"
+            }
+        ],
+        "Category": "Environment and Weather",
+        "Description": "The weather where you choose, on a background that looks like the sky there",
+        "Icon": "weather-few-clouds",
+        "License": "GPL-3.0-or-later",
+        "Name": "Liquid Weather",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,13 +1,23 @@
 # Liquid Widgets
 
-Desktop widgets for [LiquidDE](https://github.com/liquid-de/lde). For now there's one:
+Desktop widgets for [LiquidDE](https://github.com/liquid-de/lde):
 
 - **Liquid Calendar**: a macOS-style calendar widget. Today's events from Google Calendar are on
   the left, each with a coloured bar and its time, and this month is on the right with today in a
   red circle. When today is free it shows the next few events instead. Without a linked Google
   account the left side says so, and that hint can be switched off.
 
-The same events show in the [Liquid Shell](https://github.com/liquid-de/liquid-dock) top bar's
+  ![Liquid Calendar](docs/calendar-widget.png)
+
+- **Liquid Weather**: a square, iOS-style weather widget. The place, the temperature, today's
+  condition and its high and low, on a background that looks like the sky there: blue on a clear
+  day, navy at night, grey when it's cloudy, pink-purple around sunrise and sunset, and so on. With
+  **Show the next days** on, the next four days are listed under today. Right-click it →
+  **Change Location…** to pick another place.
+
+  ![Liquid Weather, and with the next days](docs/weather-widget.png)
+
+The calendar's events also show in the [Liquid Shell](https://github.com/liquid-de/liquid-dock) top bar's
 clock menu, under its calendar.
 
 ## What's in here
@@ -16,9 +26,11 @@ clock menu, under its calendar.
 |---|---|
 | `daemon/` | `liquid-calendard`: signs in to Google, syncs your calendars every 5 minutes and serves the events on D-Bus (`org.liquidde.Calendar`). D-Bus starts it when something first asks. |
 | `qml/` | The QML module `org.kde.liquidcalendar` (`CalendarModel`), used by the widget and the top bar |
+| `qml/weather/` | The QML module `org.kde.liquidweather` (`WeatherModel`): fetches and caches the forecast |
 | `widgets/calendar/` | The Plasma widget `org.kde.liquidwidgets.calendar` |
-| `settings/` | Liquid Settings pages: **Internet Accounts** (link Google, choose calendars) and **Widgets → Calendar** (the hint, how many upcoming events, add the widget to the desktop) |
-| `common/` | Event JSON, Google's event format and the "today, or what's next" rules |
+| `widgets/weather/` | The Plasma widget `org.kde.liquidwidgets.weather` |
+| `settings/` | Liquid Settings pages: **Internet Accounts** (link Google, choose calendars), **Widgets → Calendar** (the hint, how many upcoming events, add the widget to the desktop) and **Widgets → Weather** (location, the next days, °C/°F, add the widget) |
+| `common/` | Event JSON, Google's event format and the "today, or what's next" rules; Open-Meteo's forecast and place search, and which sky the weather widget paints |
 
 ## Build and install
 
@@ -38,6 +50,31 @@ sudo cmake --install build
 Then add a Google sign-in client and link Google in Liquid Settings → Internet Accounts (see
 below). To add the widget, use Liquid Settings →
 Widgets → Calendar → Add, or right-click the desktop → Add Widgets… → Liquid Calendar.
+
+For the weather, pick a place in Liquid Settings → Widgets → Weather and click **Add** (or Add
+Widgets… → Liquid Weather).
+
+## Weather
+
+The forecast and the place search come from [Open-Meteo](https://open-meteo.com/), which needs no
+account or key. Searching sends what you type; the widget sends only the chosen place's latitude and
+longitude. It refreshes every 15 minutes (a minute after a failure) and keeps the last forecast in
+`~/.cache/liquid-weather/forecast.json`, so it shows something straight away after login or offline.
+
+Settings are in `~/.config/liquidweatherrc`, and the widget follows them live:
+
+| Group | Key | |
+|---|---|---|
+| `[Location]` | `Name`, `Latitude`, `Longitude` | The place (set from the search in Liquid Settings) |
+| `[Widget]` | `ShowForecast` | List the next four days (default `false`) |
+| `[Widget]` | `Unit` | `C` or `F` (default `F` in the US, else `C`) |
+
+To see other weather without waiting for it, point the widget at an Open-Meteo reply of your own,
+e.g. a copy of `autotests/data/open-meteo-forecast.json` with another `weather_code` or `is_day`:
+
+```sh
+LIQUID_WEATHER_FAKE=autotests/data/open-meteo-forecast.json plasmashell --replace
+```
 
 ## Google sign-in
 
