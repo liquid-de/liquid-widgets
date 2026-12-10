@@ -45,9 +45,10 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         Layout.minimumWidth: root.showAgenda ? 290 : 150
-        Layout.minimumHeight: 160
+        // Same height as the weather widget, so the two line up side by side.
+        Layout.minimumHeight: 150
         Layout.preferredWidth: root.showAgenda ? 360 : 190
-        Layout.preferredHeight: 180
+        Layout.preferredHeight: 170
 
         // Follow the colour scheme: a white card in light mode, a dark one in dark mode.
         Kirigami.Theme.colorSet: Kirigami.Theme.View
