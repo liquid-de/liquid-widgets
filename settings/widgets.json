@@ -12,10 +12,11 @@
         "Tint": "#ff9500",
         "Category": "Desktop",
         "Order": 15,
-        "Keywords": ["Widget", "Desktop", "Calendar", "Weather"],
+        "Keywords": ["Widget", "Desktop", "Calendar", "Weather", "Clock"],
         "SubPages": [
             { "Id": "calendar", "Name": "Calendar", "Icon": "view-calendar", "Tint": "#ff3b30", "Keywords": ["Events", "Google", "Upcoming"] },
-            { "Id": "weather", "Name": "Weather", "Icon": "weather-few-clouds", "Tint": "#32ade6", "Keywords": ["Location", "City", "Forecast", "Temperature", "Celsius", "Fahrenheit"] }
+            { "Id": "weather", "Name": "Weather", "Icon": "weather-few-clouds", "Tint": "#32ade6", "Keywords": ["Location", "City", "Forecast", "Temperature", "Celsius", "Fahrenheit"] },
+            { "Id": "clock", "Name": "Clock", "Icon": "preferences-system-time", "Tint": "#5856d6", "Keywords": ["Time", "Date", "Lock Screen"] }
         ]
     }
 }

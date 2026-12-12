@@ -5,6 +5,7 @@
 // and the top bar follow them live.
 // Weather: the location (searched with Open-Meteo's geocoding), the next days, the unit, and adding
 // the widget. Settings live in ~/.config/liquidweatherrc [Location] and [Widget].
+// Clock: adding the widget (it has no settings: it follows the locale, like the lock screen).
 
 #include <binding.h>
 #include <controls.h>
@@ -36,6 +37,7 @@ namespace
 const QColor Tint(255, 149, 0);
 const QColor CalendarTint(255, 59, 48);
 const QColor WeatherTint(50, 173, 230);
+const QColor ClockTint(88, 86, 214);
 const QString ConfigFile = QStringLiteral("liquidcalendarrc");
 const QString Group = QStringLiteral("Widget");
 const QString WeatherConfigFile = QStringLiteral("liquidweatherrc");
@@ -53,6 +55,13 @@ const char AddWeatherScript[] = R"JS(
 var target = desktopForScreen(0) || desktops()[0];
 if (target) {
     target.addWidget("org.kde.liquidwidgets.weather", 420, 80, 170, 170);
+}
+)JS";
+
+const char AddClockScript[] = R"JS(
+var target = desktopForScreen(0) || desktops()[0];
+if (target) {
+    target.addWidget("org.kde.liquidwidgets.clock", 40, 280, 420, 205);
 }
 )JS";
 
@@ -216,6 +225,23 @@ SettingsPage *createCalendarPage(QWidget *parent)
     page->addStretch();
     return page;
 }
+
+SettingsPage *createClockPage(QWidget *parent)
+{
+    auto *page = new SettingsPage(parent);
+    page->addHero(QStringLiteral("preferences-system-time"), ClockTint, i18n("Clock"),
+                  i18n("The lock screen's clock on your desktop: the date, and the time in large glass numerals that show your wallpaper through them."));
+
+    Card *desktop = page->addCard(QString(), i18n("You can also right-click the desktop → Add Widgets… and pick Liquid Clock. Resize it to make it bigger."));
+    auto *add = Controls::button(i18n("Add"));
+    QObject::connect(add, &QPushButton::clicked, page, [] {
+        Sys::plasmaScript(QString::fromUtf8(AddClockScript));
+    });
+    desktop->addRow(i18n("Add the clock widget to your desktop"), add);
+
+    page->addStretch();
+    return page;
+}
 }
 
 class WidgetsPage : public SettingsPage
@@ -233,6 +259,9 @@ public:
         card->addNavRow(QStringLiteral("weather-few-clouds"), WeatherTint, i18n("Weather"), [this] {
             openSubPage(QStringLiteral("weather"));
         }, i18n("The weather where you choose"));
+        card->addNavRow(QStringLiteral("preferences-system-time"), ClockTint, i18n("Clock"), [this] {
+            openSubPage(QStringLiteral("clock"));
+        }, i18n("The lock screen's clock"));
         addStretch();
     }
 
@@ -242,6 +271,8 @@ public:
             return createCalendarPage(this);
         if (id == QLatin1String("weather"))
             return createWeatherPage(this);
+        if (id == QLatin1String("clock"))
+            return createClockPage(this);
         return nullptr;
     }
 };

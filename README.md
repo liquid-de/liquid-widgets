@@ -17,6 +17,13 @@ Desktop widgets for [LiquidDE](https://github.com/liquid-de/lde):
 
   ![Liquid Weather, and with the next days](docs/weather-widget.png)
 
+- **Liquid Clock**: the lock screen's clock on the desktop. The date, and the time in large Liquid
+  Glass numerals that show the wallpaper through them. It follows your locale's date and 12/24-hour
+  time, like the lock screen. Resize it to make it bigger. In a panel there's no wallpaper to show
+  through, so there the numerals are frosted white.
+
+  ![Liquid Clock](docs/clock-widget.png)
+
 The calendar's events also show in the [Liquid Shell](https://github.com/liquid-de/liquid-dock) top bar's
 clock menu, under its calendar.
 
@@ -29,7 +36,8 @@ clock menu, under its calendar.
 | `qml/weather/` | The QML module `org.kde.liquidweather` (`WeatherModel`): fetches and caches the forecast |
 | `widgets/calendar/` | The Plasma widget `org.kde.liquidwidgets.calendar` |
 | `widgets/weather/` | The Plasma widget `org.kde.liquidwidgets.weather` |
-| `settings/` | Liquid Settings pages: **Internet Accounts** (link Google, choose calendars), **Widgets → Calendar** (the hint, how many upcoming events, add the widget to the desktop) and **Widgets → Weather** (location, the next days, °C/°F, add the widget) |
+| `widgets/clock/` | The Plasma widget `org.kde.liquidwidgets.clock`. Its glass text is a copy of the lock screen's in [liquid-glass-theme](https://github.com/liquid-de/liquid-glass-theme) (`login/glass/`) |
+| `settings/` | Liquid Settings pages: **Internet Accounts** (link Google, choose calendars), **Widgets → Calendar** (the hint, how many upcoming events, add the widget to the desktop) **Widgets → Weather** (location, the next days, °C/°F, add the widget) and **Widgets → Clock** (add the widget) |
 | `common/` | Event JSON, Google's event format and the "today, or what's next" rules; Open-Meteo's forecast and place search, and which sky the weather widget paints |
 
 ## Build and install
@@ -53,6 +61,8 @@ Widgets → Calendar → Add, or right-click the desktop → Add Widgets… → 
 
 For the weather, pick a place in Liquid Settings → Widgets → Weather and click **Add** (or Add
 Widgets… → Liquid Weather).
+
+For the clock, use Liquid Settings → Widgets → Clock → **Add** (or Add Widgets… → Liquid Clock).
 
 ## Weather
 
