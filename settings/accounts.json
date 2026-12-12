@@ -1,6 +1,5 @@
 {
     "KPlugin": {
-        "Id": "internet-accounts",
         "Name": "Internet Accounts",
         "Description": "Google account for the calendar widget and the top bar's calendar",
         "Icon": "applications-internet",

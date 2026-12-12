@@ -1,6 +1,5 @@
 {
     "KPlugin": {
-        "Id": "widgets",
         "Name": "Widgets",
         "Description": "LiquidDE's desktop widgets",
         "Icon": "view-grid",
